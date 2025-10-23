@@ -173,7 +173,7 @@ async function onStartButtonClick() {
 
 function initHandTracking() {
     const hands = new window.Hands({locateFile: (file) => {
-      return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+      return `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}`;
     }});
     hands.setOptions({
       maxNumHands: 1,
@@ -240,4 +240,3 @@ function render() {
 }
 
 init();
-
