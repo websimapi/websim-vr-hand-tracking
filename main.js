@@ -192,14 +192,17 @@ function initHandTracking() {
         }
     });
 
-    const cameraTracker = new window.Camera(videoElement, {
-      onFrame: async () => {
-        await hands.send({image: videoElement});
-      },
-      width: 640,
-      height: 480
+    // Wait for the video to be ready before starting the camera tracker
+    videoElement.addEventListener('loadeddata', () => {
+        const cameraTracker = new window.Camera(videoElement, {
+          onFrame: async () => {
+            await hands.send({image: videoElement});
+          },
+          width: 640,
+          height: 480
+        });
+        cameraTracker.start();
     });
-    cameraTracker.start();
 }
 
 
