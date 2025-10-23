@@ -31,7 +31,9 @@ function init() {
         'vr_background.png',
         'vr_background.png',
         'vr_background.png',
-    ]);
+    ], undefined, undefined, (error) => {
+        showError('Could not load skybox texture. ' + error.message);
+    });
     scene.background = texture;
 
     // Camera
@@ -115,9 +117,9 @@ function updateHandModel(landmarks) {
         const joint = handModel.children[i];
         // Flip X-axis, invert Y for THREE.js coords, scale down
         joint.position.set(
-            (0.5 - landmark.x) * 1.5,
-            (0.5 - landmark.y) * 1.5,
-             landmark.z * 1.5
+            (landmark.x - 0.5) * 1.0,
+            (0.5 - landmark.y) * 1.0,
+             landmark.z * 1.0
         );
     });
 
@@ -154,10 +156,13 @@ async function onStartButtonClick() {
             video: { facingMode: 'user' } 
         });
         videoElement.srcObject = stream;
-        videoElement.play();
+        
+        videoElement.addEventListener('loadeddata', () => {
+             // Initialize Hand Tracking once video is ready
+            initHandTracking();
+        });
 
-        // Initialize Hand Tracking
-        initHandTracking();
+        videoElement.play();
 
         // Go fullscreen
         if (container.requestFullscreen) {
@@ -182,7 +187,8 @@ function initHandTracking() {
       maxNumHands: 1,
       modelComplexity: 1,
       minDetectionConfidence: 0.5,
-      minTrackingConfidence: 0.5
+      minTrackingConfidence: 0.5,
+      selfieMode: true,
     });
     hands.onResults((results) => {
         if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
@@ -192,17 +198,15 @@ function initHandTracking() {
         }
     });
 
-    // Wait for the video to be ready before starting the camera tracker
-    videoElement.addEventListener('loadeddata', () => {
-        const cameraTracker = new window.Camera(videoElement, {
-          onFrame: async () => {
-            await hands.send({image: videoElement});
-          },
-          width: 640,
-          height: 480
-        });
-        cameraTracker.start();
+    // The camera class is a global from the script tag
+    const cameraTracker = new window.Camera(videoElement, {
+      onFrame: async () => {
+        await hands.send({image: videoElement});
+      },
+      width: 640,
+      height: 480
     });
+    cameraTracker.start();
 }
 
 
