@@ -160,10 +160,10 @@ async function onStartButtonClick() {
         initHandTracking();
 
         // Go fullscreen
-        if (document.documentElement.requestFullscreen) {
-            await document.documentElement.requestFullscreen();
-        } else if (document.documentElement.webkitRequestFullscreen) {
-            await document.documentElement.webkitRequestFullscreen();
+        if (container.requestFullscreen) {
+            await container.requestFullscreen();
+        } else if (container.webkitRequestFullscreen) {
+            await container.webkitRequestFullscreen();
         }
 
         ui.classList.add('hidden');
@@ -175,7 +175,7 @@ async function onStartButtonClick() {
 }
 
 function initHandTracking() {
-    const hands = new window.MediaPipeHands({locateFile: (file) => {
+    const hands = new window.Hands({locateFile: (file) => {
       return `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}`;
     }});
     hands.setOptions({
@@ -185,14 +185,14 @@ function initHandTracking() {
       minTrackingConfidence: 0.5
     });
     hands.onResults((results) => {
-        if (results.multiHandLandmarks) {
+        if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
             updateHandModel(results.multiHandLandmarks[0]);
         } else {
             handModel.visible = false;
         }
     });
 
-    const cameraTracker = new window.MediaPipeCamera(videoElement, {
+    const cameraTracker = new window.Camera(videoElement, {
       onFrame: async () => {
         await hands.send({image: videoElement});
       },
