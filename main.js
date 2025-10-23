@@ -10,6 +10,9 @@ const errorElement = document.getElementById('error');
 const container = document.getElementById('container');
 
 const LANDMARK_COUNT = 21;
+// This should be available from mediapipe, but we'll define it here as a fallback
+const HAND_CONNECTIONS = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
+
 
 function showError(message) {
     console.error(message);
@@ -87,7 +90,7 @@ function initHandModel() {
     
     // Lines for bones
     const lineMaterial = new THREE.LineBasicMaterial({ color: 0x90EE90, linewidth: 2 });
-    const connections = window.HAND_CONNECTIONS; // from MediaPipe script
+    const connections = HAND_CONNECTIONS;
     for (const connection of connections) {
         const points = [new THREE.Vector3(), new THREE.Vector3()];
         const geometry = new THREE.BufferGeometry().setFromPoints(points);
@@ -119,7 +122,7 @@ function updateHandModel(landmarks) {
     });
 
     // Update bone positions
-    const connections = window.HAND_CONNECTIONS;
+    const connections = HAND_CONNECTIONS;
     let lineIndex = LANDMARK_COUNT;
     for (const connection of connections) {
         const startPoint = handModel.children[connection[0]].position;
@@ -172,7 +175,7 @@ async function onStartButtonClick() {
 }
 
 function initHandTracking() {
-    const hands = new window.Hands({locateFile: (file) => {
+    const hands = new window.MediaPipeHands({locateFile: (file) => {
       return `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}`;
     }});
     hands.setOptions({
@@ -189,7 +192,7 @@ function initHandTracking() {
         }
     });
 
-    const cameraTracker = new window.Camera(videoElement, {
+    const cameraTracker = new window.MediaPipeCamera(videoElement, {
       onFrame: async () => {
         await hands.send({image: videoElement});
       },
